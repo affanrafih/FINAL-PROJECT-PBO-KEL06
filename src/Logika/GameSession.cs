@@ -5,6 +5,8 @@ public class GameSession
     private readonly IProgressStore _store;
     private readonly ITextToSpeech _tts;
     private int _currentIndex;
+    public event EventHandler<AnswerEvaluatedEventArgs>? AnswerEvaluated;
+    public event EventHandler<LevelCompletedEventArgs>? LevelCompleted;
     public Level Level { get; }
     public UserProgress Progress { get; }
     public int CorrectCount { get; private set; }
@@ -36,7 +38,20 @@ public class GameSession
         LastFeedback = question.BuildFeedback(isCorrect);
         _currentIndex++;
 
+        int pointsEarned = isCorrect ? question.Points : 0;
+        OnAnswerEvaluated(new AnswerEvaluatedEventArgs(question, isCorrect, LastFeedback, pointsEarned));
+
         return isCorrect;
+    }
+
+    protected virtual void OnAnswerEvaluated(AnswerEvaluatedEventArgs e)
+    {
+        AnswerEvaluated?.Invoke(this, e);
+    }
+
+    protected virtual void OnLevelCompleted(LevelCompletedEventArgs e)
+    {
+        LevelCompleted?.Invoke(this, e);
     }
 
     public void Speak(string text)
