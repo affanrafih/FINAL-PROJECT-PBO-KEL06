@@ -2,6 +2,8 @@ namespace Phrasia.Logika;
 
 public class GameSession
 {
+    private const double ThreeStarThreshold = 0.9;
+    private const double TwoStarThreshold = 0.6;
     private readonly IProgressStore _store;
     private readonly ITextToSpeech _tts;
     private int _currentIndex;
@@ -41,6 +43,9 @@ public class GameSession
         int pointsEarned = isCorrect ? question.Points : 0;
         OnAnswerEvaluated(new AnswerEvaluatedEventArgs(question, isCorrect, LastFeedback, pointsEarned));
 
+        if (IsFinished)
+            CompleteLevel();
+
         return isCorrect;
     }
 
@@ -52,6 +57,29 @@ public class GameSession
     protected virtual void OnLevelCompleted(LevelCompletedEventArgs e)
     {
         LevelCompleted?.Invoke(this, e);
+    }
+
+    public static int CalculateStars(int correctCount, int totalQuestions)
+    {
+        if (totalQuestions <= 0 || correctCount <= 0)
+            return 0;
+
+        double ratio = (double)correctCount / totalQuestions;
+
+        if (ratio >= ThreeStarThreshold) return 3;
+        if (ratio >= TwoStarThreshold) return 2;
+        return 1;
+    }
+
+    private void CompleteLevel()
+    {
+        int total = Level.Questions.Count;
+        int stars = CalculateStars(CorrectCount, total);
+
+        if (stars > Progress.GetStars(Level.Number))
+            Progress.SetStars(Level.Number, stars);
+
+        OnLevelCompleted(new LevelCompletedEventArgs(CorrectCount, total, stars));
     }
 
     public void Speak(string text)
