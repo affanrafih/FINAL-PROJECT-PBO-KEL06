@@ -1,12 +1,13 @@
 namespace Phrasia.Logika;
 
-public class GameSession
+public class GameSession : IDisposable
 {
     private const double ThreeStarThreshold = 0.9;
     private const double TwoStarThreshold = 0.6;
     private readonly IProgressStore _store;
     private readonly ITextToSpeech _tts;
     private int _currentIndex;
+    private bool _disposed;
     public event EventHandler<AnswerEvaluatedEventArgs>? AnswerEvaluated;
     public event EventHandler<LevelCompletedEventArgs>? LevelCompleted;
     public Level Level { get; }
@@ -15,7 +16,6 @@ public class GameSession
     public string LastFeedback { get; private set; } = string.Empty;
     public bool IsFinished => _currentIndex >= Level.Questions.Count;
     public Question? CurrentQuestion => IsFinished ? null : Level.Questions[_currentIndex];
-
     public GameSession(Level level, UserProgress progress, IProgressStore store, ITextToSpeech tts)
     {
         Level = level ?? throw new ArgumentNullException(nameof(level));
@@ -26,6 +26,8 @@ public class GameSession
 
     public bool Submit(string answer)
     {
+        ThrowIfDisposed();
+
         Question question = CurrentQuestion
             ?? throw new InvalidOperationException("Semua soal pada level ini sudah dijawab.");
 
@@ -84,9 +86,33 @@ public class GameSession
 
     public void Speak(string text)
     {
+        ThrowIfDisposed();
+
         if (string.IsNullOrWhiteSpace(text) || !_tts.IsAvailable)
             return;
 
         _tts.Speak(text);
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        try
+        {
+            _store.Save(Progress);
+        }
+        finally
+        {
+            AnswerEvaluated = null;
+            LevelCompleted = null;
+            _disposed = true;
+        }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
     }
 }
