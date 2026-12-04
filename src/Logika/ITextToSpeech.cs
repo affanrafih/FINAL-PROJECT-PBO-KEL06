@@ -1,4 +1,4 @@
-namespace Logika;
+namespace Pharsia.Logika;
 
 public interface ITextToSpeech
 {
