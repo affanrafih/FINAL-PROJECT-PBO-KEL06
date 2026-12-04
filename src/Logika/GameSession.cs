@@ -16,6 +16,7 @@ public class GameSession : IDisposable
     public string LastFeedback { get; private set; } = string.Empty;
     public bool IsFinished => _currentIndex >= Level.Questions.Count;
     public Question? CurrentQuestion => IsFinished ? null : Level.Questions[_currentIndex];
+
     public GameSession(Level level, UserProgress progress, IProgressStore store, ITextToSpeech tts)
     {
         Level = level ?? throw new ArgumentNullException(nameof(level));
@@ -30,6 +31,9 @@ public class GameSession : IDisposable
 
         Question question = CurrentQuestion
             ?? throw new InvalidOperationException("Semua soal pada level ini sudah dijawab.");
+
+        if (string.IsNullOrWhiteSpace(answer))
+            throw new InvalidAnswerException("Jawaban tidak boleh kosong.");
 
         bool isCorrect = question.Evaluate(answer);
 
