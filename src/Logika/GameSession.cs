@@ -12,6 +12,7 @@ public class GameSession : IDisposable
     public event EventHandler<LevelCompletedEventArgs>? LevelCompleted;
     public Level Level { get; }
     public UserProgress Progress { get; }
+    public bool ProgressWasReset { get; private set; }
     public int CorrectCount { get; private set; }
     public string LastFeedback { get; private set; } = string.Empty;
     public bool IsFinished => _currentIndex >= Level.Questions.Count;
@@ -23,6 +24,26 @@ public class GameSession : IDisposable
         Progress = progress ?? throw new ArgumentNullException(nameof(progress));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _tts = tts ?? throw new ArgumentNullException(nameof(tts));
+    }
+
+    public static GameSession Start(Level level, IProgressStore store, ITextToSpeech tts)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+
+        UserProgress progress;
+        bool wasReset = false;
+
+        try
+        {
+            progress = store.Load();
+        }
+        catch (ProgressFileCorruptException)
+        {
+            progress = new UserProgress();
+            wasReset = true;
+        }
+
+        return new GameSession(level, progress, store, tts) { ProgressWasReset = wasReset };
     }
 
     public bool Submit(string answer)
