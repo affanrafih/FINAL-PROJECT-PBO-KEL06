@@ -12,10 +12,12 @@ public class GameSession : IDisposable
     public event EventHandler<LevelCompletedEventArgs>? LevelCompleted;
     public Level Level { get; }
     public UserProgress Progress { get; }
+    public bool ProgressWasReset { get; private set; }
     public int CorrectCount { get; private set; }
     public string LastFeedback { get; private set; } = string.Empty;
     public bool IsFinished => _currentIndex >= Level.Questions.Count;
     public Question? CurrentQuestion => IsFinished ? null : Level.Questions[_currentIndex];
+
     public GameSession(Level level, UserProgress progress, IProgressStore store, ITextToSpeech tts)
     {
         Level = level ?? throw new ArgumentNullException(nameof(level));
@@ -24,12 +26,35 @@ public class GameSession : IDisposable
         _tts = tts ?? throw new ArgumentNullException(nameof(tts));
     }
 
+    public static GameSession Start(Level level, IProgressStore store, ITextToSpeech tts)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+
+        UserProgress progress;
+        bool wasReset = false;
+
+        try
+        {
+            progress = store.Load();
+        }
+        catch (ProgressFileCorruptException)
+        {
+            progress = new UserProgress();
+            wasReset = true;
+        }
+
+        return new GameSession(level, progress, store, tts) { ProgressWasReset = wasReset };
+    }
+
     public bool Submit(string answer)
     {
         ThrowIfDisposed();
 
         Question question = CurrentQuestion
             ?? throw new InvalidOperationException("Semua soal pada level ini sudah dijawab.");
+
+        if (string.IsNullOrWhiteSpace(answer))
+            throw new InvalidAnswerException("Jawaban tidak boleh kosong.");
 
         bool isCorrect = question.Evaluate(answer);
 
