@@ -1,4 +1,4 @@
-namespace Pharsia.Logika;
+namespace Phrasia.Logika;
 
 public class SilentSpeechService : ITextToSpeech
 {
