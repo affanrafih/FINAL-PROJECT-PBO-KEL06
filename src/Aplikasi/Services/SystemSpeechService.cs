@@ -34,7 +34,7 @@ public class SystemSpeechService : ITextToSpeech, IDisposable
     {
         if (!IsAvailable || _synth is null || string.IsNullOrWhiteSpace(text)) return;
 
-        _synth.SpeakAsyncCancelAll(text);
+        _synth.SpeakAsyncCancelAll();
         _synth.SpeakAsync(text);
     }
 
