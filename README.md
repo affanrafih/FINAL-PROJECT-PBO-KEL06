@@ -1,11 +1,8 @@
 # Phrasia
 
-> Baca `SOAL.md` dulu. Proposal dan Laporan Akhir dikumpulkan di Classroom (bukan di repo). Ganti semua `TULIS_DI_SINI` di berkas ini dan berkas catatan lain. Berkas yang masih memuat
-> `TULIS_DI_SINI` dianggap belum diisi.
-
 ## Tautan
 
-- Paket rilis (GitHub Releases, zip yang dapat langsung dijalankan): TULIS_DI_SINI
+- Paket rilis (GitHub Releases, zip yang dapat langsung dijalankan): https://github.com/affanrafih/FINAL-PROJECT-PBO-KEL06/releases/tag/v1.0.0
 
 ## Kelompok
 
@@ -23,14 +20,19 @@
 ## Untuk guru
 
 - Mata pelajaran dan jenjang: Bahasa Inggris
-- Tujuan belajar: TULIS_DI_SINI
+- Tujuan belajar: Setelah memakai aplikasi, siswa dapat (1) menyusun frasa acak menjadi kalimat yang benar pada tense yang dipelajari, (2) memilih bentuk kata kerja yang tepat untuk melengkapi kalimat dan membaca alasannya, dan (3) mendengarkan kalimat bahasa Inggris lewat Text to Speech lalu menuliskannya.
 - Cakupan materi (dan sumber rujukannya): TULIS_DI_SINI
-- Cara menjalankan dan memakai: TULIS_DI_SINI
+- Cara menjalankan dan memakai:
+  1. Unduh zip dari halaman Releases (lihat Tautan), ekstrak, lalu jalankan `Aplikasi.exe`. Perlu Windows 10 atau 11 64-bit; tidak perlu Visual Studio dan tidak perlu memasang .NET.
+  2. Di layar awal tekan **Mulai Belajar**, pilih level. Tombol **Cara Memakai** menampilkan petunjuk singkat.
+  3. Jawab soal: klik frasa untuk menyusun kalimat (**Ulang susunan** untuk mengulang), pilih satu jawaban, atau ketik kalimat yang didengar. Tekan **Dengar** untuk mendengar teks, **Periksa** untuk menilai, lalu **Lanjut** setelah membaca penjelasan.
+  4. Di akhir level muncul bintang (1 bila ada yang benar, 2 bila benar minimal 60%, 3 bila minimal 90%) dan pilihan Ulangi level atau Level berikutnya.
+  5. Progres (skor dan bintang) tersimpan otomatis di `%AppData%\Phrasia\progress.json`; hapus berkas itu untuk memulai dari awal. Aplikasi tidak memakai jaringan, akun, atau iklan dan tidak menyimpan data pribadi.
+  6. Tombol Dengar memerlukan suara bahasa Inggris pada Windows (biasanya sudah terpasang). Bila tidak ada, tombol Dengar tidak mengeluarkan suara dan soal tetap dapat dikerjakan.
 
 ## Rancangan
 
-Jelaskan singkat arsitektur aplikasi dan pola desain yang dipakai (mis. Strategy untuk penilaian). Tempel diagram kelas (Mermaid)
-yang cocok dengan kode.
+Solusi terdiri dari dua proyek. **Logika** (class library) berisi soal, level, penilaian, skor, bintang, sesi belajar, dan kontrak penyimpanan serta suara; proyek ini tidak merujuk System.Windows.Forms. **Aplikasi** (Windows Forms) hanya menampilkan layar (`FormUtama`, `LearnForm`, `ResultForm`), menyusun objek di `Program.cs`, dan berisi `SystemSpeechService`. Diagram di bawah menggambarkan kode terakhir.
 
 ```mermaid
 classDiagram
@@ -41,105 +43,132 @@ classDiagram
         +string Prompt
         +string Explanation
         +int Points
-        #Question(string prompt, string explanation, int points)
-        +Evaluate(string answer)* bool
-        +BuildFeedback(bool isCorrect) string
+        #Question(prompt, explanation, points)
+        +Evaluate(answer)* bool
+        +BuildFeedback(isCorrect) string
         +ToString() string
     }
 
     class ArrangeSentenceQuestion {
         +IReadOnlyList~string~ Phrases
         +string CorrectSentence
-        +Evaluate(string answer) bool
-        +BuildFeedback(bool isCorrect) string
+        +Evaluate(answer) bool
+        +BuildFeedback(isCorrect) string
     }
 
     class CompleteSentenceQuestion {
         +IReadOnlyList~string~ Choices
         +int CorrectIndex
-        +Evaluate(string answer) bool
-        +BuildFeedback(bool isCorrect) string
+        +string CorrectAnswer
+        +Evaluate(answer) bool
+        +BuildFeedback(isCorrect) string
     }
 
     class VocabularyQuestion {
         +string Word
         +string SpeechText
-        +Evaluate(string answer) bool
-        +BuildFeedback(bool isCorrect) string
+        +Evaluate(answer) bool
+        +BuildFeedback(isCorrect) string
     }
 
     class Level {
+        +double PassRatio$
         +string Title
         +int Number
         +IReadOnlyList~Question~ Questions
-        +Level(string title)
-        +Level(string title, int number)
-        +AddQuestion(Question q) void
-        +IsCompleted(int correctCount) bool
+        +Level(title)
+        +Level(title, number)
+        +AddQuestion(q) void
+        +IsCompleted(correctCount) bool
     }
 
     class UserProgress {
+        +int MaxLevels$
         +int TotalScore
-        +AddScore(int points) void
-        +SetStars(int levelNumber, int stars) void
-        +GetStars(int levelNumber) int
-        +IsLevelUnlocked(int levelNumber) bool
+        +IReadOnlyDictionary~int,int~ StarsByLevel
+        +int CompletedLevelCount
+        +AddScore(points) void
+        +SetStars(level, stars) void
+        +GetStars(level) int
+        +IsLevelCompleted(level) bool
+        +IsLevelUnlocked(level) bool
+        +Restore(score, stars)$ UserProgress
     }
 
     class GameSession {
         <<IDisposable>>
+        +Level Level
+        +UserProgress Progress
+        +int CorrectCount
+        +bool ProgressWasReset
+        +bool IsFinished
+        +Question CurrentQuestion
         +event AnswerEvaluated
         +event LevelCompleted
-        +GameSession(Level level, UserProgress progress, IProgressStore store, ITextToSpeech tts)
-        +Submit(string answer) bool
-        +Speak(string text) void
+        +GameSession(level, progress, store, tts)
+        +Start(level, store, tts)$ GameSession
+        +Submit(answer) bool
+        +Speak(text) void
+        +CalculateStars(correct, total)$ int
         +Dispose() void
     }
 
     class IProgressStore {
         <<interface>>
         +Load() UserProgress
-        +Save(UserProgress progress) void
+        +Save(progress) void
     }
 
     class JsonProgressStore {
         +Load() UserProgress
-        +Save(UserProgress progress) void
+        +Save(progress) void
     }
 
     class InMemoryProgressStore {
         +Load() UserProgress
-        +Save(UserProgress progress) void
+        +Save(progress) void
     }
 
     class ITextToSpeech {
         <<interface>>
         +bool IsAvailable
-        +Speak(string text) void
-    }
-
-    class SystemSpeechService {
-        +bool IsAvailable
-        +Speak(string text) void
+        +Speak(text) void
     }
 
     class SilentSpeechService {
         +bool IsAvailable
-        +Speak(string text) void
+        +Speak(text) void
     }
 
-    class InvalidAnswerException {
-        +InvalidAnswerException(string message)
+    class SystemSpeechService {
+        <<Aplikasi, IDisposable>>
+        +bool IsAvailable
+        +Speak(text) void
+        +Dispose() void
     }
 
-    class ProgressFileCorruptException {
-        +ProgressFileCorruptException(string message, Exception inner)
+    class InvalidAnswerException
+    class ProgressFileCorruptException
+
+    class AnswerEvaluatedEventArgs {
+        +Question Question
+        +bool IsCorrect
+        +string Feedback
+        +int PointsEarned
     }
 
+    class LevelCompletedEventArgs {
+        +int CorrectCount
+        +int TotalQuestions
+        +int Stars
+    }
+
+    class FormUtama {
+        <<Aplikasi, WinForms>>
+    }
     class LearnForm {
         <<Aplikasi, WinForms>>
     }
-
     class ResultForm {
         <<Aplikasi, WinForms>>
     }
@@ -149,28 +178,33 @@ classDiagram
     Question <|-- VocabularyQuestion
     Exception <|-- InvalidAnswerException
     Exception <|-- ProgressFileCorruptException
+    EventArgs <|-- AnswerEvaluatedEventArgs
+    EventArgs <|-- LevelCompletedEventArgs
 
     Level *-- Question
-    GameSession *-- Level
-    GameSession *-- UserProgress
+    GameSession o-- Level
+    GameSession o-- UserProgress
 
     IProgressStore <|.. JsonProgressStore
     IProgressStore <|.. InMemoryProgressStore
     ITextToSpeech <|.. SystemSpeechService
     ITextToSpeech <|.. SilentSpeechService
 
-    GameSession ..> IProgressStore
-    GameSession ..> ITextToSpeech
+    GameSession ..> IProgressStore : DI konstruktor
+    GameSession ..> ITextToSpeech : DI konstruktor
+    GameSession ..> InvalidAnswerException : melempar
+    GameSession ..> ProgressFileCorruptException : menangkap
+    JsonProgressStore ..> ProgressFileCorruptException : melempar
+    GameSession ..> AnswerEvaluatedEventArgs : memicu event
+    GameSession ..> LevelCompletedEventArgs : memicu event
 
-    GameSession ..> InvalidAnswerException
-    JsonProgressStore ..> ProgressFileCorruptException
-
-    LearnForm ..> GameSession
-    ResultForm ..> GameSession
-    LearnForm ..> ITextToSpeech
+    FormUtama ..> GameSession : membuat (using)
+    FormUtama ..> LearnForm
+    FormUtama ..> ResultForm
+    LearnForm ..> GameSession : berlangganan event
 ```
 
-Alur satu soal: siswa menjawab di `LearnForm`, form memanggil `GameSession.Submit()`, sesi menilai lewat `Question.Evaluate()`, lalu memicu event `AnswerEvaluated`. Form itu memperbarui umpan balik dan skor. Saat level selesai, event `LevelCompleted` ditangkap `ResultForm` untuk menampilkan skor dan bintang.
+Alur satu soal: siswa menjawab di `LearnForm`, form memanggil `GameSession.Submit()`, sesi menilai lewat `Question.Evaluate()`, lalu memicu event `AnswerEvaluated`. `LearnForm` memperbarui umpan balik dan skor. Saat level selesai, `GameSession` menghitung bintang dan memicu `LevelCompleted`; hasilnya ditangkap `LearnForm` dan diteruskan `FormUtama` ke `ResultForm`. Progres disimpan lewat `IProgressStore` saat sesi di-`Dispose()`.
 
 **Polimorfisme dan Template Method pada soal**   
 `Question` adalah abstract class dengan `Evaluate()` (abstract) dan `BuildFeedback()` (virtual). Tiga jenis soal (`ArrangeSentenceQuestion`, `CompleteSentenceQuestion`, `VocabularyQuestion`) mengisi aturan penilaiannya sendiri. `GameSession` menilai semua soal lewat satu pemanggilan tanpa mengecek tipe, sehingga jenis soal baru bisa ditambah tanpa mengubah kelas lain.
@@ -205,11 +239,17 @@ Isi dengan `selesai`, `sebagian`, atau `belum`.
 
 | ID | Persyaratan | Status | Catatan |
 |---|---|---|---|
-| P1-P7 | Produk (ide, pedagogi, dapat dijalankan, progres, etika, uji coba, panduan) | TULIS_DI_SINI | |
-| K1-K5 | Enkapsulasi, komposisi/pewarisan, polimorfisme, abstract/interface/DI, exception/life cycle | TULIS_DI_SINI | |
-| K6 | Event | TULIS_DI_SINI | |
-| K7 | Logika murni | TULIS_DI_SINI | |
+| P1-P7 | Produk (ide, pedagogi, dapat dijalankan, progres, etika, uji coba, panduan) | sebagian | Ada: ide dan 30 soal (3 level), umpan balik edukatif, bintang, progres JSON, petunjuk di layar awal, tanpa jaringan, akun, dan iklan, serta cara membuat paket rilis. Uji coba pengguna dan validasi guru dicatat di Laporan Akhir. |
+| K1-K5 | Enkapsulasi, komposisi/pewarisan, polimorfisme, abstract/interface/DI, exception/life cycle | selesai | Question dan tiga turunannya, Level, UserProgress, GameSession, IProgressStore, ITextToSpeech, InvalidAnswerException, ProgressFileCorruptException; GameSession dipakai dengan using di FormUtama.PlayLevel. |
+| K6 | Event | selesai | AnswerEvaluated dan LevelCompleted di GameSession; LearnForm berlangganan dengan += |
+| K7 | Logika murni | sebagian | Proyek Logika tidak merujuk System.Windows.Forms atau kelas gambar, dan suara lewat ITextToSpeech. JsonProgressStore (memakai System.IO) masih berada di proyek Logika. |
 
 ## Yang belum selesai
 
-TULIS_DI_SINI (tulis "tidak ada" bila semuanya selesai)
+- Judul Level 3 di `FormUtama` (`LevelTitles`) masih "Present Perfect", padahal isinya Future tense.
+- Level terkunci belum diterapkan: `UserProgress.IsLevelUnlocked` selalu `true`.
+- `Level.PassRatio` dan `Level.IsCompleted` belum dipakai oleh `GameSession.CalculateStars`, jadi satu jawaban benar sudah memberi 1 bintang.
+- Soal dikte baru 6 dari 30 soal; target 20 kosa kata belum tercapai.
+- Level Present Perfect (tense keempat pada proposal) belum ada.
+- Fitur mengulang hanya soal yang salah belum ada (yang tersedia: Ulangi level).
+- `JsonProgressStore` belum dipindah ke proyek Aplikasi (K7), dan sisa kerangka (`IPenyimpanan`, `PenyimpananMemori`, `PenyimpananBerkas`, `Contoh/Penghitung`) belum dihapus.
