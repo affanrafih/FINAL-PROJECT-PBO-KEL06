@@ -27,7 +27,35 @@ Prompt : Dari project yg sudah aku selesaikan, tolong cek bagian yang masih koso
 Bagian yang dipakai : Isi README.md
 Yang diubah : -  
 
-## Anggota 2
+## Anggota 2 (akun Githhub: Arkeinea)
+
+### memperbaiki template soal 
+Prompt : help me fix this template structure
+Bagian yang dipakai : Level1Questions.cs (sebelumnya di TemplateLevel.cs)
+Yang diubah : Nama variabel
+
+### Mengecek apakah soal soal disini sudah benar secara aturan present tenses
+Prompt : Are the question i made her already correct grramtically? \[List soal present tenses]
+Bagian yang dipakai : Level1Questions.cs
+Yang diubah : Memperbaiki typo dan kesalahan penggunaan kata yang tidak baku
+
+### Mengecek apakah soal soal disini sudah benar secara aturan past tenses
+Prompt : Are the question i made her already correct grramtically? \[List soal past tenses]
+Bagian yang dipakai : Level2Questions.cs
+Yang diubah : Memperbaiki typo dan kesalahan penggunaan kata yang tidak baku
+
+### Mengecek apakah soal soal disini sudah benar secara aturan future tenses
+Prompt : Are the question i made her already correct grramtically? \[List soal future tenses]
+Bagian yang dipakai : Level3Questions.cs
+Yang diubah : Memperbaiki typo dan kesalahan penggunaan kata yang tidak baku
+
+### Mengacak urutan kata kata
+Prompt : Pls shuffle these word so its not predictable to the users
+Bagian yang dipakai : Level1Questions.cs Level2Questions.cs Level3Questions.cs
+Yang diubah : Memperbaiki typo dan kesalahan penggunaan kata yang tidak baku
+
+
+
 
 ## Anggota 3 (akun GitHub: affanrafih)
 
