@@ -21,7 +21,7 @@
 
 - Mata pelajaran dan jenjang: Bahasa Inggris
 - Tujuan belajar: Setelah memakai aplikasi, siswa dapat (1) menyusun frasa acak menjadi kalimat yang benar pada tense yang dipelajari, (2) memilih bentuk kata kerja yang tepat untuk melengkapi kalimat dan membaca alasannya, dan (3) mendengarkan kalimat bahasa Inggris lewat Text to Speech lalu menuliskannya.
-- Cakupan materi (dan sumber rujukannya): TULIS_DI_SINI
+- Cakupan materi (dan sumber rujukannya): Materi materi disini seputar Tenses Tenses yang ada didalam Bahasa Inggris, soal soal berikut telah dirangkum dan diambil melalui referensi https://learnenglish.britishcouncil.org/
 - Cara menjalankan dan memakai:
   1. Unduh zip dari halaman Releases (lihat Tautan), ekstrak, lalu jalankan `Aplikasi.exe`. Perlu Windows 10 atau 11 64-bit; tidak perlu Visual Studio dan tidak perlu memasang .NET.
   2. Di layar awal tekan **Mulai Belajar**, pilih level. Tombol **Cara Memakai** menampilkan petunjuk singkat.
