@@ -29,4 +29,24 @@ Yang diubah : -
 
 ## Anggota 2
 
-## Anggota 3
+## Anggota 3 (akun GitHub: affanrafih)
+
+### Menulis ITextToSpeech dan SilentSpeechService
+Prompt : Aku ditugaskan bagian K4, tolong bantu dari awal untuk interface dan implementasinya
+Bagian yang dipakai : Kerangka ITextToSpeech.cs dan SilentSpeechService.cs
+Yang diubah : Memperbaiki salah ketik sintaks di ITextToSpeech dan mengubah IsAvailable pada SilentSpeechService menjadi false
+
+### Menulis SystemSpeechService
+Prompt : Tolong buatkan SystemSpeechService yang memakai suara bawaan Windows, lalu jelaskan isinya
+Bagian yang dipakai : Seluruh kelas SystemSpeechService.cs
+Yang diubah : Memperbaiki pemanggilan SpeakAsyncCancelAll
+
+### Menulis IProgressStore dan InMemoryProgressStore
+Prompt : Tolong bantu bagian penyimpanan progres setelah UserProgress dari temanku tersedia
+Bagian yang dipakai : Kerangka IProgressStore.cs dan InMemoryProgressStore.cs
+Yang diubah : -
+
+### Menulis FormUtama dan Program.cs
+Prompt : Lanjut kita buat form awal; isi FormUtama dan Program jadi seperti apa? (dengan syarat tidak menambah file yang tidak ada di proposal)
+Bagian yang dipakai : Kerangka FormUtama.cs (layar awal dan layar pilih level) dan Program.cs
+Yang diubah : Membuang LevelCatalog.cs dan LevelSelectForm.cs yang tidak ada di proposal, lalu menjadikan layar pilih level bagian dari FormUtama
